@@ -25,6 +25,9 @@ dist/
 *.sqlite3
 instance/
 backend/instance/
+backend/vendor/
+backend/web_dist/
+.firebaserc
 uploads/
 backend/uploads/
 *.log

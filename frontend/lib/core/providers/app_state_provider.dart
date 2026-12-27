@@ -14,7 +14,7 @@ class AppStateProvider extends ChangeNotifier {
   final LocalCacheService cache = LocalCacheService();
   final OfflineAssistantService offlineAssistant = OfflineAssistantService();
   final VoiceService voice = VoiceService();
-  ApiClient api = ApiClient(baseUrl: AppConfig.defaultApiBaseUrl);
+  ApiClient api = ApiClient(baseUrl: AppConfig.resolveDefaultApiBaseUrl());
 
   StreamSubscription<List<ConnectivityResult>>? _connSub;
 

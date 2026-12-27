@@ -8,6 +8,17 @@ It helps farmers access crop cultivation guidance, educational fertilizer recomm
 
 ---
 
+## Live Preview
+
+- **Web App (Live):** [https://vellan360-hjin55ulna-el.a.run.app](https://vellan360-hjin55ulna-el.a.run.app)
+- **API Health Check:** [https://vellan360-hjin55ulna-el.a.run.app/api/health](https://vellan360-hjin55ulna-el.a.run.app/api/health)
+- **API Documentation:** [https://vellan360-hjin55ulna-el.a.run.app/api/docs](https://vellan360-hjin55ulna-el.a.run.app/api/docs)
+- **Demo Farmer Account:** `farmer@vellan360.demo` / `Vellan@123` (or browse offline knowledge base directly as guest)
+
+> Hosted on **Google Cloud Run (Starter Tier, `asia-south1`)** as a single-origin deployment (Flask API + compiled Flutter Web SPA) with ephemeral SQLite storage re-seeded on cold start.
+
+---
+
 ## Problem Statement
 
 Farmers frequently face language barriers, fragmented agricultural resources, lack of timely crop-specific advisories, and unstable rural internet connectivity. Most basic prototypes either lack multilingual accessibility, rely on hardcoded fake AI responses, or fail completely offline.

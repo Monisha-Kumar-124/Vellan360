@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// Application-wide configuration constants.
 class AppConfig {
   static const String appName = 'Vellan360';
@@ -7,12 +9,24 @@ class AppConfig {
       'Smart Farming. Better Decisions. Stronger Harvests.';
   static const String version = '2.0.0';
 
-  /// Default API base URL; override at build time with:
-  /// `--dart-define=API_BASE_URL=https://your-server.example.com`
-  static const String defaultApiBaseUrl = String.fromEnvironment(
+  /// Explicit API override supplied via `--dart-define=API_BASE_URL=...`.
+  static const String _envApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:5000',
+    defaultValue: '',
   );
+
+  /// Default API base URL; on web uses same-origin when no override is given.
+  static String get defaultApiBaseUrl => resolveDefaultApiBaseUrl();
+
+  static String resolveDefaultApiBaseUrl() {
+    if (_envApiBaseUrl.isNotEmpty) return _envApiBaseUrl;
+    if (kIsWeb &&
+        Uri.base.hasScheme &&
+        (Uri.base.scheme == 'http' || Uri.base.scheme == 'https')) {
+      return Uri.base.origin;
+    }
+    return 'http://localhost:5000';
+  }
 
   static const String demoEmail = 'farmer@vellan360.demo';
   static const String demoPassword = 'Vellan@123';

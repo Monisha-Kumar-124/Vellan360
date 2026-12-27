@@ -18,16 +18,20 @@ class Config:
     JWT_EXPIRATION_HOURS = int(os.getenv("JWT_EXPIRATION_HOURS", "24"))
     JWT_EXPIRATION_DELTA = timedelta(hours=JWT_EXPIRATION_HOURS)
 
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        f"sqlite:///{(BASE_DIR / 'instance' / 'vellan360.db').as_posix()}",
+    _IS_CLOUD_RUN = bool(os.getenv("K_SERVICE"))
+    _DEFAULT_DB = (
+        "sqlite:////tmp/vellan360.db"
+        if _IS_CLOUD_RUN
+        else f"sqlite:///{(BASE_DIR / 'instance' / 'vellan360.db').as_posix()}"
     )
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", _DEFAULT_DB)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
 
-    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "uploads"))
+    _DEFAULT_UPLOADS = "/tmp/uploads" if _IS_CLOUD_RUN else str(BASE_DIR / "uploads")
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", _DEFAULT_UPLOADS)
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH_MB", "10")) * 1024 * 1024
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 

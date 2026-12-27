@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 
 from app.config import CONFIG_MAP
 from app.extensions import cors, db, migrate
@@ -48,8 +48,13 @@ def create_app(config_name: str | None = None) -> Flask:
     register_blueprints(app)
     _register_error_handlers(app)
 
+    web_dist_dir = Path(app.root_path).parent / "web_dist"
+    has_web_dist = (web_dist_dir / "index.html").exists()
+
     @app.get("/")
     def index():
+        if has_web_dist:
+            return send_from_directory(web_dist_dir, "index.html")
         return jsonify(
             {
                 "name": "Vellan360 – Smart Multilingual Agricultural Assistant API",
@@ -58,6 +63,17 @@ def create_app(config_name: str | None = None) -> Flask:
                 "docs": "/api/docs",
             }
         )
+
+    if has_web_dist:
+
+        @app.get("/<path:asset_path>")
+        def serve_web_app(asset_path: str):
+            if asset_path.startswith("api/"):
+                return jsonify({"success": False, "error": "Resource not found."}), 404
+            candidate = web_dist_dir / asset_path
+            if candidate.is_file():
+                return send_from_directory(web_dist_dir, asset_path)
+            return send_from_directory(web_dist_dir, "index.html")
 
     return app
 
