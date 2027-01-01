@@ -18,6 +18,7 @@ API_CATALOG = [
     {"method": "PUT", "path": "/api/profile", "auth": True, "description": "Update farmer profile"},
     {"method": "GET", "path": "/api/dashboard", "auth": True, "description": "Personalized dashboard payload"},
     {"method": "POST", "path": "/api/assistant/query", "auth": False, "description": "Multilingual NLP assistant query"},
+    {"method": "POST", "path": "/api/assistant/tts", "auth": False, "description": "Server-side EN/TA/HI MP3 text-to-speech synthesis"},
     {"method": "GET", "path": "/api/assistant/history", "auth": True, "description": "List farmer conversation history"},
     {"method": "DELETE", "path": "/api/assistant/history/<id>", "auth": True, "description": "Delete single conversation"},
     {"method": "DELETE", "path": "/api/assistant/history", "auth": True, "description": "Clear conversation history"},

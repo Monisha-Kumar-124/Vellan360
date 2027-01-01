@@ -1,13 +1,19 @@
 """Multilingual AI/NLP assistant and conversation history routes."""
 
-from flask import Blueprint, g, jsonify, request
+import logging
+
+from flask import Blueprint, Response, g, jsonify, request
 
 from app.ai.nlp_engine import nlp_engine
+from app.ai.translator import detect_script_language
 from app.extensions import db
 from app.models.conversation import Conversation
+from app.services.tts_service import synthesize_speech_mp3
 from app.utils.auth_decorator import jwt_optional, jwt_required
+from app.utils.localization import normalize_lang
 from app.utils.validators import sanitize_text
 
+logger = logging.getLogger(__name__)
 assistant_bp = Blueprint("assistant", __name__, url_prefix="/api/assistant")
 
 
@@ -29,6 +35,48 @@ def query_assistant():
         user=g.current_user,
     )
     return jsonify({"success": True, **result})
+
+
+@assistant_bp.post("/tts")
+def synthesize_tts():
+    """Synthesize spoken MP3 audio for English, Tamil, or Hindi assistant responses."""
+    data = request.get_json(silent=True) or {}
+    raw_text = sanitize_text(data.get("text"), max_len=2000)
+    if not raw_text:
+        return jsonify({"success": False, "error": "Text is required for speech playback."}), 400
+
+    requested_lang = data.get("language")
+    detected_lang = detect_script_language(raw_text)
+    lang = normalize_lang(requested_lang, default=detected_lang) if requested_lang else detected_lang
+    # If text contains Tamil/Hindi script, prefer matching voice even if UI state lagged
+    if detected_lang in ("ta", "hi") and lang == "en":
+        lang = detected_lang
+
+    try:
+        audio_bytes = synthesize_speech_mp3(raw_text, lang=lang)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    except Exception as exc:
+        logger.warning("Server-side TTS synthesis failed for lang=%s: %s", lang, exc)
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "Audio synthesis service is temporarily unavailable.",
+                }
+            ),
+            502,
+        )
+
+    return Response(
+        audio_bytes,
+        status=200,
+        mimetype="audio/mpeg",
+        headers={
+            "Cache-Control": "no-store",
+            "X-TTS-Language": lang,
+        },
+    )
 
 
 @assistant_bp.get("/history")

@@ -23,6 +23,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
   String _recognizedPreview = '';
   String? _voiceError;
   int? _speakingIndex;
+  bool _loadingAudio = false;
 
   List<String> _suggestions(String lang) {
     if (lang == 'ta') {
@@ -86,6 +87,14 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
           _voiceError = msg;
         });
       },
+      onDone: () {
+        if (!mounted || !_listening) return;
+        final pending = _recognizedPreview.trim();
+        setState(() => _listening = false);
+        if (pending.isNotEmpty) {
+          _sendQuery(pending, inputMode: 'voice');
+        }
+      },
     );
     if (mounted) setState(() => _listening = started);
   }
@@ -127,17 +136,47 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     final state = context.read<AppStateProvider>();
     if (_speakingIndex == idx) {
       await state.voice.stopSpeaking();
-      setState(() => _speakingIndex = null);
-    } else {
-      setState(() => _speakingIndex = idx);
-      await state.voice.speak(
-        entry.responseText,
-        lang: entry.responseLanguage,
-        rate: state.ttsRate,
-      );
-      if (mounted && _speakingIndex == idx) {
-        setState(() => _speakingIndex = null);
+      if (mounted) {
+        setState(() {
+          _speakingIndex = null;
+          _loadingAudio = false;
+        });
       }
+      return;
+    }
+
+    setState(() {
+      _speakingIndex = idx;
+      _loadingAudio = true;
+      _voiceError = null;
+    });
+    await state.voice.speak(
+      entry.responseText,
+      lang: entry.responseLanguage,
+      rate: state.ttsRate,
+      apiBaseUrl: state.api.baseUrl,
+      isOnline: state.isOnline,
+      onComplete: () {
+        if (mounted && _speakingIndex == idx) {
+          setState(() {
+            _speakingIndex = null;
+            _loadingAudio = false;
+          });
+        }
+      },
+      onError: (msg) {
+        if (!mounted) return;
+        setState(() {
+          _voiceError = msg;
+          if (_speakingIndex == idx) {
+            _speakingIndex = null;
+            _loadingAudio = false;
+          }
+        });
+      },
+    );
+    if (mounted && _speakingIndex == idx && _loadingAudio) {
+      setState(() => _loadingAudio = false);
     }
   }
 
@@ -351,12 +390,18 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
                                     alignment: Alignment.centerLeft,
                                     child: OutlinedButton.icon(
                                       onPressed: () => _toggleSpeak(i, entry),
-                                      icon: Icon(
-                                        isSpeaking
-                                            ? Icons.stop_rounded
-                                            : Icons.volume_up_rounded,
-                                        size: 18,
-                                      ),
+                                      icon: (isSpeaking && _loadingAudio)
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : Icon(
+                                              isSpeaking
+                                                  ? Icons.stop_rounded
+                                                  : Icons.volume_up_rounded,
+                                              size: 18,
+                                            ),
                                       label: Text(
                                         isSpeaking ? l10n.t('stop_audio') : l10n.t('play_audio'),
                                       ),

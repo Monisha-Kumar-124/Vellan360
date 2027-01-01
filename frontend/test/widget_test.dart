@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vellan360/core/l10n/app_localizations.dart';
 import 'package:vellan360/core/providers/app_state_provider.dart';
 import 'package:vellan360/core/services/offline_assistant_service.dart';
+import 'package:vellan360/core/services/voice_service.dart';
 import 'package:vellan360/core/theme/app_theme.dart';
 import 'package:vellan360/screens/disease_guidance_screen.dart';
 import 'package:vellan360/screens/fertilizer_guide_screen.dart';
@@ -144,5 +145,18 @@ void main() {
     await tester.pumpWidget(wrap(const Scaffold(body: MarketplaceScreen()), state));
     await tester.pumpAndSettle();
     expect(find.textContaining('Demonstration Sample Data'), findsOneWidget);
+  });
+
+  test('VoiceService returns BCP-47 locales for Web and underscore for mobile', () {
+    final voice = VoiceService();
+    expect(voice.localeForLanguage('ta', forWeb: true), 'ta-IN');
+    expect(voice.localeForLanguage('hi', forWeb: true), 'hi-IN');
+    expect(voice.localeForLanguage('en', forWeb: true), 'en-IN');
+    expect(voice.localeForLanguage('ta', forWeb: false), 'ta_IN');
+    expect(voice.ttsCodeForLanguage('ta'), 'ta-IN');
+    expect(voice.ttsCodeForLanguage('hi'), 'hi-IN');
+    expect(voice.webPlaybackRateFromTtsRate(0.48), closeTo(1.0, 0.01));
+    expect(voice.webPlaybackRateFromTtsRate(0.25), greaterThanOrEqualTo(0.75));
+    expect(voice.webPlaybackRateFromTtsRate(0.80), lessThanOrEqualTo(1.5));
   });
 }

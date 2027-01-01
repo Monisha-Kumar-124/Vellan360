@@ -49,3 +49,43 @@ def test_conversation_history_crud(client, auth_headers):
     clear = client.delete("/api/assistant/history", headers=auth_headers)
     assert clear.status_code == 200
     assert client.get("/api/assistant/history", headers=auth_headers).get_json()["count"] == 0
+
+
+def test_tts_endpoint_validation_and_synthesis(client, monkeypatch):
+    bad = client.post("/api/assistant/tts", json={"text": "   ", "language": "ta"})
+    assert bad.status_code == 400
+
+    captured = {}
+
+    def fake_synth(text, lang="en"):
+        captured["text"] = text
+        captured["lang"] = lang
+        return b"ID3\x03\x00\x00\x00\x00\x00\x00fake-mp3-bytes"
+
+    monkeypatch.setattr("app.routes.assistant.synthesize_speech_mp3", fake_synth)
+
+    ta_resp = client.post(
+        "/api/assistant/tts",
+        json={"text": "நெல் பூச்சி மற்றும் நோய் தடுப்பு முறைகள்", "language": "ta"},
+    )
+    assert ta_resp.status_code == 200
+    assert ta_resp.mimetype == "audio/mpeg"
+    assert ta_resp.headers["X-TTS-Language"] == "ta"
+    assert ta_resp.data.startswith(b"ID3")
+    assert captured["lang"] == "ta"
+
+    # Auto-detects Tamil script even if caller passed default 'en'
+    auto_ta = client.post(
+        "/api/assistant/tts",
+        json={"text": "வணக்கம் விவசாயி", "language": "en"},
+    )
+    assert auto_ta.status_code == 200
+    assert auto_ta.headers["X-TTS-Language"] == "ta"
+
+    hi_resp = client.post(
+        "/api/assistant/tts",
+        json={"text": "धान में कीटों से बचाव", "language": "hi"},
+    )
+    assert hi_resp.status_code == 200
+    assert hi_resp.headers["X-TTS-Language"] == "hi"
+

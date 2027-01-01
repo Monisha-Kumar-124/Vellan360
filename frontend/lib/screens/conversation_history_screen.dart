@@ -184,6 +184,14 @@ class _ConversationHistoryScreenState extends State<ConversationHistoryScreen> {
                                                   item.responseText,
                                                   lang: item.responseLanguage,
                                                   rate: state.ttsRate,
+                                                  apiBaseUrl: state.api.baseUrl,
+                                                  isOnline: state.isOnline,
+                                                  onError: (msg) {
+                                                    if (!context.mounted) return;
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(content: Text(msg)),
+                                                    );
+                                                  },
                                                 ),
                                                 icon: const Icon(Icons.volume_up_rounded, size: 18),
                                                 label: Text(l10n.t('play_audio')),

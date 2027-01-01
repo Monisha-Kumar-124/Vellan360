@@ -20,19 +20,20 @@ TERM_ALIASES = {
 INTENT_TERMS = {
     "fertilizer_advice": [
         "fertilizer", "fertiliser", "nutrient", "manure", "urea", "npk", "compost", "gypsum", "biofertilizer", "organic",
-        "uram", "உரம்", "உரங்கள்", "தழைச்சத்து", "மண்புழு", "खाद", "उर्वरक", "पोषक", "khad", "urvarak",
+        "uram", "உரம்", "உரங்கள்", "உரமிட", "தழைச்சத்து", "மண்புழு", "பயன்படுத்த", "खाद", "उर्वरक", "पोषक", "khad", "urvarak",
     ],
     "pest_disease": [
         "pest", "disease", "insect", "blight", "blast", "rot", "wilt", "worm", "borer", "hopper", "aphid", "fungus", "virus", "spot", "prevent",
-        "poochi", "noi", "புழு", "பூச்சி", "நோய்", "கருகல்", "அழுகல்", "குலை", "कीट", "रोग", "बीमारी", "झुलसा", "सड़न", "keet", "rog",
+        "poochi", "noi", "புழு", "பூச்சி", "பூச்சிமருந்து", "நோய்", "மருந்து", "கட்டுப்படுத்த", "தெளிக்க", "கருகல்", "அழுகல்", "குலை",
+        "कीट", "रोग", "बीमारी", "झुलसा", "सड़न", "दवाई", "छिड़काव", "बचाव", "keet", "rog",
     ],
     "rainfall_query": [
         "rain", "rainfall", "monsoon", "drizzle", "shower", "precipitation",
-        "mazhai", "மழை", "மழைப்பொழிவு", "बारिश", "वर्षा", "barish", "varsha",
+        "mazhai", "மழை", "மழைப்பொழிவு", "பெய்யுமா", "बारिश", "वर्षा", "barish", "varsha",
     ],
     "weather_query": [
         "weather", "temperature", "humidity", "climate", "forecast", "wind", "today", "hot", "cold",
-        "vaanilai", "வானிலை", "வெப்பநிலை", "ஈரப்பதம்", "मौसम", "तापमान", "नमी", "mausam",
+        "vaanilai", "வானிலை", "வெப்பநிலை", "ஈரப்பதம்", "வெயில்", "मौसम", "तापमान", "नमी", "mausam",
     ],
     "government_schemes": [
         "scheme", "schemes", "subsidy", "government", "govt", "pm-kisan", "pmkisan", "pmfby", "insurance", "credit", "kcc", "enam", "pmksy", "soil health", "uzhavan",
@@ -40,7 +41,7 @@ INTENT_TERMS = {
     ],
     "market_prices": [
         "market", "price", "prices", "mandi", "rate", "rates", "sell", "cost", "quintal", "compare",
-        "vilai", "sandhai", "விலை", "சந்தை", "மண்டி", "भाव", "बाजार", "मंडी", "दाम", "bhav", "bajar",
+        "vilai", "sandhai", "விலை", "சந்தை", "மண்டி", "ரேட்", "விற்பனை", "भाव", "बाजार", "मंडी", "दाम", "bhav", "bajar",
     ],
     "irrigation_advice": [
         "water", "irrigation", "drip", "sprinkler", "watering", "moisture", "drainage",
